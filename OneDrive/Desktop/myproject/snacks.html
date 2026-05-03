@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Menu</title>
+</head>
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f3f3f3;
+    padding: 20px;
+}
+.subtitle{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* GRID: 2 COLUMNS, MULTIPLE ROWS */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* FIXED 2 COLUMNS */
+    gap: 25px;
+    max-width: 800px;
+    margin: auto;
+}
+
+/* FOOD CARD */
+.food-card {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    transition: transform 0.3s ease;
+}
+
+/* HOVER EFFECT */
+.food-card:hover {
+    transform: translateY(-6px);
+}
+
+/* ROUND IMAGE */
+.food-card img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;      /* ROUND IMAGE */
+    margin-bottom: 12px;
+    border: 4px solid #ff5722;
+}
+
+/* DISH NAME BELOW IMAGE */
+.food-card h2{
+    margin: 8px 0;
+    font-size: 18px;
+    color: #333;
+    align-items: center;
+}
+
+/* PRICE */
+.food-card p {
+    font-size: 16px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+/* ORDER BUTTON */
+.food-card button {
+    background-color: #ff5722;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    font-size: 15px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+/* BUTTON HOVER COLOR */
+.food-card button:hover {
+    background-color: #805f55;
+}
+</style>
+<body>
+    <div id="breakfast-menu" class="hidden">
+    <h2 class="subtitle">Breakfast Items</h2>
+
+    <div class="menu-grid">
+
+        <div class="food-card">
+            <img src="https://tse3.mm.bing.net/th/id/OIP.nJh94THu-POEuVT4x52GugHaHa?pid=Api&P=0&h=180" alt="Idli">
+            <h3>samosa</h3>
+            <p>₹30</p>
+            <button>Order</button>
+        </div>
+
+        <div class="food-card">
+            <img src="https://tse2.mm.bing.net/th/id/OIP._wA-OrdsZhIUxX0zVvcFnQHaEK?pid=Api&P=0&h=180" alt="Dosa">
+            <h3>egg puff</h3>
+            <p>₹30</p>
+            <button>Order</button>
+        </div>
+
+        <div class="food-card">
+            <img src="https://tse3.mm.bing.net/th/id/OIP.G9AH5KdZVgPdBlTjguD_6wHaHa?pid=Api&P=0&h=180" alt="Vada">
+            <h3>curry puff</h3>
+            <p>₹30</p>
+            <button>Order</button>
+        </div>
+
+        <div class="food-card">
+            <img src="https://tse1.mm.bing.net/th/id/OIP.QXIVJlIUluJ4OegmtAjZEwHaHa?pid=Api&P=0&h=180" alt="Poori">
+            <h3> fried chicken</h3>
+            <p>₹50</p>
+            <button>Order</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function showBreakfast() {
+    document.getElementById("breakfast-menu").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
+</body>

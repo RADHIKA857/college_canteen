@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Login Page</title>
+
+    <!-- Internal CSS -->
+    <style>
+        body {
+            background-image: url("./background.jpg");
+            background-size: cover;
+            background-position: center;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+    
+         
+
+        .login-box {
+            background: transparent;
+            padding: 40px;
+            width: 350px;
+            border:2px solid black;
+            border-radius: 20px;
+            text-align: center;;
+            box-shadow: 0 10px 25px;
+           
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color:blue;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #565da1;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+        .forgot{
+            color:rgb(7, 7, 21);
+            text-decoration: none;
+            margin-bottom:10px ;
+            margin-right:100px ;
+            text-align: right;
+        }
+        .forgot a:hover{
+            text-decoration: underline;
+            background-color: aliceblue;
+
+        }
+       
+
+    </style>
+</head>
+
+
+<body>
+    
+    <div class="login-box">
+        <h2>Login</h2>
+
+        <form action="menu.html" method="get">
+            <input type="email" id="email" placeholder="Enter Email" required>
+            <input type="password" id="password" placeholder="Enter Password" required>
+            <br>
+            <br>
+            <div class="forgot">
+            <a href="#" >Forgot Password?</a>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+
+        <div id="message" class="message"></div>
+    
+    </div>

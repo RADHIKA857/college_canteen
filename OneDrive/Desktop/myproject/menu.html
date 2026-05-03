@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Menu</title>
+</head>
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.menu-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.menu-card {
+    background-color: white;
+    width: 260px;
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.menu-card:hover {
+    transform: scale(1.05);
+}
+
+.menu-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.menu-card h2 {
+    margin: 10px 0;
+}
+
+.menu-card button {
+    background-color: #ff5722;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.menu-card button:hover {
+    background-color: #cfbbb5;
+}
+.snacks{
+    padding-top:50px;
+}
+.food-card {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.food-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.food-card h3 {
+    margin: 10px 0;
+}
+
+.food-card p {
+    font-weight: bold;
+}
+
+.food-card button {
+    background: #ff5722;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.food-card button:hover {
+    background: #e64a19;
+}
+</style>
+<body>
+
+<h1 class="title">Our Menu</h1>
+
+<div class="menu-container">
+
+    <div class="menu-card">
+        <img src="https://img.freepik.com/premium-vector/breakfast-time-logo-design-template_145155-4477.jpg?w=2000" alt="brakfast">
+        <h2>BREAKFAST</h2>
+        <a href="breakfast.html">
+        <button>Order Now</button>
+        </a>
+    </div>
+
+    <div class="menu-card">
+        <img src="https://static.vecteezy.com/system/resources/previews/016/760/347/original/lunch-time-logo-design-template-illustration-there-plate-time-spoon-fork-vector.jpg" alt="lunch">
+        <h2>LUNCH</h2>
+        <a href="lunch.html">
+        <button>Order Now</button>
+        </a>
+    </div>
+
+    <div class="menu-card">
+        <img src="https://cdna.artstation.com/p/assets/images/images/075/580/988/large/siddhant-banerjee-snack-delights-artstation-2-01.jpg?1714940333" alt="snacks">
+        <br>
+        <br>
+        <h2 class="snacks">SNACKS</h2>
+        <a href="snacks.html">
+        <button>Order Now</button>
+        </a>
+    </div>
+    </div>
+
+
+
+
+
+</body>
+</html>
+

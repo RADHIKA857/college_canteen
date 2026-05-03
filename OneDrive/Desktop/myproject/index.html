@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodieHub – Order Online</title>
+  <style>
+    :root{--primary:#ff5722;--primary-dark:#e64a19;--primary-light:#fff3f0;--accent:#4e73df;--bg:#f7f3f0;--text:#2d2d2d;--muted:#888;--success:#27ae60;--radius:16px;--shadow:0 6px 24px rgba(0,0,0,.10)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    .page{display:none;min-height:100vh}.page.active{display:flex;flex-direction:column}
+    #page-login{justify-content:center;align-items:center;background:linear-gradient(135deg,#ff5722 0%,#ff8a65 50%,#ffccbc 100%)}
+    .login-wrap{background:white;border-radius:24px;padding:48px 40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center}
+    .login-logo{font-size:48px;margin-bottom:6px}
+    .login-wrap h1{font-size:28px;font-weight:800;color:var(--primary);margin-bottom:4px}
+    .login-wrap p.tagline{color:var(--muted);font-size:14px;margin-bottom:30px}
+    .login-wrap input{width:100%;padding:14px 16px;border:2px solid #eee;border-radius:10px;font-size:15px;margin-bottom:14px;outline:none;transition:border-color .2s;font-family:inherit}
+    .login-wrap input:focus{border-color:var(--primary)}
+    .forgot{text-align:right;margin-bottom:20px}.forgot a{color:var(--accent);font-size:13px;text-decoration:none}
+    .btn-primary{background:var(--primary);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s,transform .1s;width:100%}
+    .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+    .login-error{color:#e74c3c;font-size:13px;margin-top:10px;display:none}
+
+    /* NAVBAR */
+    .navbar{background:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+    .brand{font-size:20px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:8px;cursor:pointer}
+    .nav-actions{display:flex;align-items:center;gap:12px}
+    .btn-back{background:#f5f5f5;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text)}
+    .btn-back:hover{background:#eee}
+    .cart-btn{background:var(--primary);color:white;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;transition:background .2s}
+    .cart-btn:hover{background:var(--primary-dark)}
+    .cart-badge{background:white;color:var(--primary);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+    .btn-logout{background:none;border:2px solid #ddd;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+    .btn-logout:hover{border-color:var(--primary);color:var(--primary)}
+
+    /* PROFILE AVATAR in navbar */
+    .profile-avatar-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;transition:background .2s}
+    .profile-avatar-btn:hover{background:#f5f5f5}
+    .avatar-circle{width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary-light)}
+    .avatar-name{font-size:13px;font-weight:700;color:var(--text);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    /* PROFILE PANEL (dropdown / modal) */
+    .profile-panel{display:none;position:fixed;top:70px;right:24px;background:white;border-radius:20px;box-shadow:0 12px 48px rgba(0,0,0,.18);z-index:300;min-width:290px;overflow:hidden;animation:fadeSlide .2s ease}
+    .profile-panel.open{display:block}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .profile-panel-header{background:linear-gradient(135deg,#ff5722,#ff8a65);padding:28px 24px 20px;text-align:center;color:white}
+    .profile-big-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.25);color:white;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;border:3px solid rgba(255,255,255,.5)}
+    .profile-panel-name{font-size:18px;font-weight:800;margin-bottom:4px}
+    .profile-panel-email{font-size:12px;opacity:.85}
+    .profile-panel-body{padding:18px 22px 22px}
+    .profile-info-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f5f5f5;font-size:14px}
+    .profile-info-row:last-child{border-bottom:none}
+    .profile-info-icon{font-size:18px;width:28px;text-align:center}
+    .profile-info-label{color:var(--muted);font-size:12px}
+    .profile-info-val{font-weight:700;font-size:14px}
+    .profile-panel-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.2);border:none;border-radius:50%;width:28px;height:28px;color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+    /* MENU HERO */
+    .menu-hero{background:linear-gradient(135deg,#ff5722 0%,#ff8a65 100%);color:white;padding:44px 28px;text-align:center}
+    .menu-hero h2{font-size:32px;font-weight:800;margin-bottom:8px}
+    .menu-hero p{font-size:16px;opacity:.9}
+
+    /* CATEGORY GRID - VERTICAL (1 column) */
+    .category-grid{display:flex;flex-direction:column;gap:20px;padding:32px 28px;max-width:700px;margin:0 auto;width:100%}
+    .category-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;cursor:pointer;display:flex;align-items:center}
+    .category-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.14)}
+    .cat-img{width:160px;height:130px;object-fit:cover;flex-shrink:0}
+    .cat-body{padding:20px 24px;text-align:left;flex:1}
+    .cat-body h3{font-size:22px;font-weight:800;margin-bottom:6px}
+    .cat-body p{font-size:13px;color:var(--muted);margin-bottom:14px}
+    .btn-cat{background:var(--primary);color:white;border:none;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+    .btn-cat:hover{background:var(--primary-dark)}
+
+    /* FOOD ITEMS PAGE - 2 rows horizontal scroll */
+    .food-header{padding:28px 28px 0;max-width:1200px;margin:0 auto;width:100%}
+    .food-header h2{font-size:26px;font-weight:800;color:var(--primary)}
+    .food-header p{color:var(--muted);font-size:14px;margin-top:4px}
+    .food-scroll-wrap{overflow-x:auto;padding:24px 28px 40px;-webkit-overflow-scrolling:touch}
+    .food-scroll-wrap::-webkit-scrollbar{height:6px}
+    .food-scroll-wrap::-webkit-scrollbar-thumb{background:#ddd;border-radius:4px}
+    .food-grid{display:grid;grid-template-rows:1fr 1fr;grid-auto-flow:column;gap:20px;width:max-content}
+    .food-card{background:white;border-radius:var(--radius);padding:20px 16px;text-align:center;box-shadow:var(--shadow);transition:transform .25s;width:190px}
+    .food-card:hover{transform:translateY(-5px)}
+    .food-card img{width:100px;height:100px;object-fit:cover;border-radius:50%;border:4px solid var(--primary);margin-bottom:12px}
+    .food-card h3{font-size:14px;font-weight:700;margin-bottom:4px;text-transform:capitalize}
+    .food-card .price{font-size:15px;font-weight:700;color:var(--primary);margin-bottom:14px}
+    .qty-controls{display:flex;align-items:center;justify-content:center;gap:10px}
+    .qty-btn{background:var(--primary-light);color:var(--primary);border:2px solid var(--primary);border-radius:8px;width:32px;height:32px;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    .qty-btn:hover{background:var(--primary);color:white}
+    .qty-num{font-size:16px;font-weight:800;min-width:22px;color:var(--text)}
+    .btn-add{background:var(--primary);color:white;border:none;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;width:100%;transition:background .2s}
+    .btn-add:hover{background:var(--primary-dark)}
+
+    /* CART */
+    .cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200}
+    .cart-overlay.open{display:block}
+    .cart-sidebar{position:fixed;top:0;right:-420px;width:380px;max-width:95vw;height:100vh;background:white;z-index:201;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.15);transition:right .3s cubic-bezier(.4,0,.2,1)}
+    .cart-sidebar.open{right:0}
+    .cart-head{padding:22px 22px 16px;border-bottom:2px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center}
+    .cart-head h3{font-size:20px;font-weight:800}
+    .cart-close{background:#f5f5f5;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+    .cart-items{flex:1;overflow-y:auto;padding:16px 22px}
+    .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);gap:12px}
+    .cart-empty span{font-size:56px}
+    .cart-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #f5f5f5}
+    .cart-item img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);flex-shrink:0}
+    .cart-item-info{flex:1;min-width:0}
+    .cart-item-info .name{font-weight:700;font-size:14px;text-transform:capitalize}
+    .cart-item-info .cat-tag{font-size:11px;background:var(--primary-light);color:var(--primary);border-radius:4px;padding:2px 7px;display:inline-block;margin-top:2px;font-weight:600}
+    .cart-item-info .item-price{font-size:13px;color:var(--muted);margin-top:4px}
+    .item-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .item-qty-btn{background:#f5f5f5;border:none;width:26px;height:26px;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .item-qty-btn:hover{background:var(--primary);color:white}
+    .item-qty-num{font-size:14px;font-weight:700;min-width:18px;text-align:center}
+    .cart-foot{padding:18px 22px;border-top:2px solid #f5f5f5}
+    .cart-total-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px;color:var(--muted)}
+    .cart-total-row.grand{font-size:17px;font-weight:800;color:var(--text);padding-top:8px;border-top:1px solid #eee;margin-top:8px}
+    .btn-checkout{background:var(--success);color:white;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:800;width:100%;cursor:pointer;margin-top:14px;transition:background .2s}
+    .btn-checkout:hover{background:#219150}
+
+    /* SUMMARY */
+    .summary-wrap{max-width:680px;margin:0 auto;padding:32px 24px 60px;width:100%}
+    .summary-wrap h2{font-size:26px;font-weight:800;text-align:center;margin-bottom:6px}
+    .sum-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:28px}
+    .summary-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+    .summary-card-head{background:var(--primary);color:white;padding:14px 20px;font-size:16px;font-weight:700}
+    .summary-items{padding:10px 20px}
+    .summary-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #f5f5f5}
+    .summary-item:last-child{border-bottom:none}
+    .summary-item img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid var(--primary)}
+    .si-info{flex:1}.si-name{font-weight:700;font-size:14px;text-transform:capitalize}
+    .si-qty{font-size:12px;color:var(--muted);margin-top:2px}
+    .si-total{font-weight:800;font-size:15px;color:var(--primary)}
+    .billing-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 22px 10px;margin-bottom:20px}
+    .billing-card h3{font-size:16px;font-weight:800;margin-bottom:14px}
+    .billing-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;color:var(--muted);border-bottom:1px dashed #eee}
+    .billing-row.total{font-size:17px;font-weight:800;color:var(--text);border-bottom:none;margin-top:4px;padding-top:12px}
+    .delivery-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+    .delivery-card h3{font-size:16px;font-weight:800;margin-bottom:16px}
+    .delivery-card input,.delivery-card select{width:100%;padding:11px 14px;border:2px solid #eee;border-radius:8px;font-size:14px;outline:none;margin-bottom:10px;font-family:inherit}
+    .delivery-card input:focus,.delivery-card select:focus{border-color:var(--primary)}
+    .delivery-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .payment-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+    .payment-card h3{font-size:16px;font-weight:800;margin-bottom:16px}
+    .payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .pay-option{border:2px solid #eee;border-radius:10px;padding:12px;cursor:pointer;text-align:center;font-size:13px;font-weight:600;transition:all .2s}
+    .pay-option:hover{border-color:var(--primary);background:var(--primary-light)}
+    .pay-option.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+    .pay-icon{font-size:22px;margin-bottom:4px}
+    .upi-input{display:none;margin-top:10px}
+    .upi-input input{width:100%;padding:12px 14px;border:2px solid #eee;border-radius:8px;font-size:14px;outline:none}
+    .upi-input input:focus{border-color:var(--primary)}
+    .upi-input.show{display:block}
+    .btn-place-order{background:var(--success);color:white;border:none;padding:16px;border-radius:12px;font-size:18px;font-weight:800;width:100%;cursor:pointer;margin-top:6px;transition:background .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:10px}
+    .btn-place-order:hover{background:#219150;transform:translateY(-2px)}
+    #page-success{justify-content:center;align-items:center;background:linear-gradient(135deg,#27ae60 0%,#6fcf97 100%);text-align:center}
+    .success-box{background:white;border-radius:24px;padding:52px 40px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.15);margin:16px}
+    .success-icon{font-size:72px;margin-bottom:16px}
+    .success-box h2{font-size:28px;font-weight:800;color:var(--success);margin-bottom:8px}
+    .success-box p{color:var(--muted);font-size:15px;margin-bottom:24px;line-height:1.5}
+    .order-id-box{background:#f0faf4;border:2px dashed var(--success);border-radius:10px;padding:14px 20px;margin-bottom:24px}
+    .order-id-box .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+    .order-id-box .oid{font-size:22px;font-weight:800;color:var(--success);margin-top:4px}
+    .eta-bar{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff3f0;border-radius:10px;padding:12px 20px;margin-bottom:26px}
+    .eta-icon{font-size:28px}.eta-text{text-align:left}
+    .eta-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+    .eta-val{font-size:18px;font-weight:800;color:var(--primary)}
+    .btn-new-order{background:var(--primary);color:white;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;width:100%;cursor:pointer}
+    .btn-new-order:hover{background:var(--primary-dark)}
+    .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:#2d2d2d;color:white;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:600px){
+      .category-card{flex-direction:column}.cat-img{width:100%;height:150px}
+      .cat-body{text-align:center}
+      .food-scroll-wrap{padding:16px 14px 40px}
+      .cart-sidebar{width:100vw}.delivery-row{grid-template-columns:1fr}
+      .login-wrap{padding:36px 22px;margin:16px}.summary-wrap{padding:16px 14px 60px}
+      .profile-panel{right:8px;left:8px;min-width:unset}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page active">
+  <div class="login-wrap">
+    <div class="login-logo">🍽️</div>
+    <h1>FoodieHub</h1>
+    <p class="tagline">Delicious food, delivered fresh to you</p>
+    <input type="text" id="login-name" placeholder="Full Name"/>
+    <input type="email" id="login-email" placeholder="Enter your email"/>
+    <input type="text" id="login-phone" placeholder="Phone Number"/>
+    <input type="password" id="login-password" placeholder="Enter your password (4+ chars)"/>
+    <div class="forgot"><a href="#">Forgot Password?</a></div>
+    <button class="btn-primary" onclick="doLogin()">Login &amp; Order</button>
+    <p class="login-error" id="login-error">⚠️ Please fill all fields correctly (valid email, 4+ char password).</p>
+    <p style="color:#bbb;font-size:12px;margin-top:18px;">Demo: fill in details, any valid email + password (4+ chars)</p>
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="page-menu" class="page">
+  <nav class="navbar">
+    <div class="brand">🍽️ FoodieHub</div>
+    <div class="nav-actions">
+      <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-badge" id="cart-count">0</span></button>
+      <!-- Profile avatar shown after cart -->
+      <button class="profile-avatar-btn" onclick="toggleProfile()">
+        <div class="avatar-circle" id="nav-avatar">?</div>
+        <span class="avatar-name" id="nav-avatar-name">Profile</span>
+      </button>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="menu-hero">
+    <h2>What are you craving? 😋</h2>
+    <p>Fresh, hot &amp; delicious — order from our best categories</p>
+  </div>
+  <!-- VERTICAL category layout -->
+  <div class="category-grid">
+    <div class="category-card" onclick="showCategory('breakfast')">
+      <img class="cat-img" src="https://img.freepik.com/premium-vector/breakfast-time-logo-design-template_145155-4477.jpg?w=2000" alt="Breakfast" onerror="this.style.background='#ff5722'"/>
+      <div class="cat-body"><h3>🌅 Breakfast</h3><p>Idli, Dosa, Vada, Poori, Upma &amp; more morning favourites</p><button class="btn-cat">Browse Menu</button></div>
+    </div>
+    <div class="category-card" onclick="showCategory('lunch')">
+      <img class="cat-img" src="https://static.vecteezy.com/system/resources/previews/016/760/347/original/lunch-time-logo-design-template-illustration-there-plate-time-spoon-fork-vector.jpg" alt="Lunch" onerror="this.style.background='#ff5722'"/>
+      <div class="cat-body"><h3>☀️ Lunch</h3><p>Thali, Biryani, Rice, Chapati, Dal &amp; hearty midday meals</p><button class="btn-cat">Browse Menu</button></div>
+    </div>
+    <div class="category-card" onclick="showCategory('snacks')">
+      <img class="cat-img" src="https://cdna.artstation.com/p/assets/images/images/075/580/988/large/siddhant-banerjee-snack-delights-artstation-2-01.jpg?1714940333" alt="Snacks" onerror="this.style.background='#ff5722'"/>
+      <div class="cat-body"><h3>🍟 Snacks</h3><p>Samosa, Puffs, Fried Chicken, Rolls &amp; quick bites anytime</p><button class="btn-cat">Browse Menu</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ITEMS PAGE -->
+<div id="page-items" class="page">
+  <nav class="navbar">
+    <div class="nav-actions">
+      <button class="btn-back" onclick="showPage('page-menu')">← Back</button>
+      <div class="brand" style="font-size:18px">🍽️ FoodieHub</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-badge" id="cart-count2">0</span></button>
+      <button class="profile-avatar-btn" onclick="toggleProfile()">
+        <div class="avatar-circle" id="nav-avatar2">?</div>
+      </button>
+    </div>
+  </nav>
+  <div class="food-header"><h2 id="food-category-title"></h2><p id="food-category-sub"></p></div>
+  <!-- 2-row horizontal scroll grid -->
+  <div class="food-scroll-wrap">
+    <div class="food-grid" id="food-grid"></div>
+  </div>
+</div>
+
+<!-- SUMMARY PAGE -->
+<div id="page-summary" class="page">
+  <nav class="navbar">
+    <div class="nav-actions">
+      <button class="btn-back" onclick="showPage('page-menu')">← Continue Shopping</button>
+      <div class="brand" style="font-size:18px">🍽️ FoodieHub</div>
+    </div>
+  </nav>
+  <div class="summary-wrap">
+    <h2>📋 Order Summary</h2>
+    <p class="sum-sub">Review your items before placing the order</p>
+    <div id="summary-items-container"></div>
+    <div class="billing-card">
+      <h3>🧾 Bill Details</h3>
+      <div class="billing-row"><span>Item Total</span><span id="bill-item-total">₹0</span></div>
+      <div class="billing-row"><span>Delivery Fee</span><span>₹30</span></div>
+      <div class="billing-row"><span>Taxes &amp; Charges (5%)</span><span id="bill-tax">₹0</span></div>
+      <div class="billing-row total"><span>Grand Total</span><span id="bill-grand">₹0</span></div>
+    </div>
+    <div class="delivery-card">
+      <h3>📍 Delivery Details</h3>
+      <input type="text" id="addr-name" placeholder="Full Name"/>
+      <input type="text" id="addr-phone" placeholder="Phone Number"/>
+      <input type="text" id="addr-line1" placeholder="House / Flat / Street"/>
+      <div class="delivery-row">
+        <input type="text" id="addr-city" placeholder="City"/>
+        <input type="text" id="addr-pincode" placeholder="Pincode"/>
+      </div>
+      <select id="addr-type"><option value="">Address Type</option><option>Home</option><option>Work</option><option>Other</option></select>
+    </div>
+    <div class="payment-card">
+      <h3>💳 Payment Method</h3>
+      <div class="payment-methods">
+        <div class="pay-option" onclick="selectPay(this,'cod')"><div class="pay-icon">💵</div>Cash on Delivery</div>
+        <div class="pay-option" onclick="selectPay(this,'upi')"><div class="pay-icon">📱</div>UPI / GPay</div>
+        <div class="pay-option" onclick="selectPay(this,'card')"><div class="pay-icon">💳</div>Credit / Debit Card</div>
+        <div class="pay-option" onclick="selectPay(this,'netbanking')"><div class="pay-icon">🏦</div>Net Banking</div>
+      </div>
+      <div class="upi-input" id="upi-input"><input type="text" placeholder="Enter UPI ID (e.g. name@upi)"/></div>
+    </div>
+    <button class="btn-place-order" onclick="placeOrder()">🎉 Place Order</button>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div id="page-success" class="page">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p>Your food is being prepared and will be delivered fresh to your doorstep.</p>
+    <div class="order-id-box"><div class="label">Order ID</div><div class="oid" id="order-id">FH-000000</div></div>
+    <div class="eta-bar"><div class="eta-icon">🛵</div><div class="eta-text"><div class="eta-label">Estimated Delivery</div><div class="eta-val">30 – 45 minutes</div></div></div>
+    <button class="btn-new-order" onclick="newOrder()">Order More Food</button>
+  </div>
+</div>
+
+<!-- PROFILE PANEL -->
+<div class="profile-panel" id="profile-panel">
+  <div class="profile-panel-header">
+    <button class="profile-panel-close" onclick="toggleProfile()">✕</button>
+    <div class="profile-big-avatar" id="profile-big-avatar">?</div>
+    <div class="profile-panel-name" id="profile-panel-name">–</div>
+    <div class="profile-panel-email" id="profile-panel-email">–</div>
+  </div>
+  <div class="profile-panel-body">
+    <div class="profile-info-row">
+      <div class="profile-info-icon">📱</div>
+      <div><div class="profile-info-label">Phone</div><div class="profile-info-val" id="profile-phone">–</div></div>
+    </div>
+    <div class="profile-info-row">
+      <div class="profile-info-icon">📅</div>
+      <div><div class="profile-info-label">Member Since</div><div class="profile-info-val" id="profile-since">–</div></div>
+    </div>
+    <div class="profile-info-row">
+      <div class="profile-info-icon">🛒</div>
+      <div><div class="profile-info-label">Orders Placed</div><div class="profile-info-val" id="profile-orders">0</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-head"><h3>🛒 Your Cart</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-foot" id="cart-foot">
+    <div class="cart-total-row"><span>Item Total</span><span id="cart-subtotal">₹0</span></div>
+    <div class="cart-total-row"><span>Delivery</span><span>₹30</span></div>
+    <div class="cart-total-row grand"><span>Total</span><span id="cart-grand">₹0</span></div>
+    <button class="btn-checkout" onclick="goToSummary()">Proceed to Checkout →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU={
+  breakfast:{
+    label:'🌅 Breakfast',sub:'Fresh morning favourites',
+    items:[
+      {id:'b1',name:'Idli',price:40,img:'https://tse3.mm.bing.net/th/id/OIP.eHKK4mZZla0r4-N4J8pcjQHaHa?pid=Api&P=0&h=180'},
+      {id:'b2',name:'Dosa',price:60,img:'https://tse2.mm.bing.net/th/id/OIP.acN4HrTxFgpTvzf44-LffQHaHa?pid=Api&P=0&h=180'},
+      {id:'b3',name:'Vada',price:30,img:'https://tse4.mm.bing.net/th/id/OIP.L3eg6kzQBH98f8nIjrIHCgHaH0?pid=Api&P=0&h=180'},
+      {id:'b4',name:'Poori',price:50,img:'https://tse2.mm.bing.net/th/id/OIP.Xj9puQDKevfSQRTtVUxtlgHaFS?pid=Api&P=0&h=180'},
+      {id:'b5',name:'Upma',price:45,img:'https://tse1.mm.bing.net/th/id/OIP.WqMgQFYjq7kY6q-5w_n4oQHaHa?pid=Api&P=0&h=180'},
+      {id:'b6',name:'Pongal',price:50,img:'https://tse3.mm.bing.net/th/id/OIP.U-kI9bFdF_1Ie_BNKXR7XgHaHa?pid=Api&P=0&h=180'},
+      {id:'b7',name:'Paratha',price:55,img:'https://tse1.mm.bing.net/th/id/OIP.xHuDU4_IWwFn4Iz_l1u5mgHaHa?pid=Api&P=0&h=180'},
+      {id:'b8',name:'Aloo Puri',price:60,img:'https://tse2.mm.bing.net/th/id/OIP.9VxFgzJ4F8DT_kqR3INJagHaHa?pid=Api&P=0&h=180'},
+      {id:'b9',name:'Pesarattu',price:55,img:'https://tse3.mm.bing.net/th/id/OIP.4QH_RITfVn8_rFTOiFIUZgHaHa?pid=Api&P=0&h=180'},
+      {id:'b10',name:'Bread Omelette',price:50,img:'https://tse1.mm.bing.net/th/id/OIP.BnlBm2lnfDBLF1fwT3d4NQHaHa?pid=Api&P=0&h=180'},
+      {id:'b11',name:'Sheera',price:40,img:'https://tse3.mm.bing.net/th/id/OIP.sZn-7G1g-HlZ5GMl_ZxXrAHaHa?pid=Api&P=0&h=180'},
+      {id:'b12',name:'Medu Vada',price:35,img:'https://tse4.mm.bing.net/th/id/OIP.ZiGqJ_-N3CbY8gN8G7ql_QHaHa?pid=Api&P=0&h=180'},
+      {id:'b13',name:'Chole Bhature',price:80,img:'https://tse3.mm.bing.net/th/id/OIP.wXFhQiqakrRnMQPUKCJIqwHaHa?pid=Api&P=0&h=180'},
+      {id:'b14',name:'Masala Dosa',price:70,img:'https://tse1.mm.bing.net/th/id/OIP.D2k39m1e8c8m1HcaO9g6YQHaHa?pid=Api&P=0&h=180'}
+    ]
+  },
+  lunch:{
+    label:'☀️ Lunch',sub:'Hearty midday meals',
+    items:[
+      {id:'l1',name:'Veg Thali',price:120,img:'https://tse1.mm.bing.net/th/id/OIP.H23yx6uG79y15uozvNZ_uQAAAA?pid=Api&P=0&h=180'},
+      {id:'l2',name:'Egg Fried Rice',price:90,img:'https://tse1.mm.bing.net/th/id/OIP.J9zQcZtWxkIS8E3yHzK-iAHaH_?pid=Api&P=0&h=180'},
+      {id:'l3',name:'Biryani',price:150,img:'https://tse3.mm.bing.net/th/id/OIP.gt4REC-2jg2W28rfPPAuJQHaKW?pid=Api&P=0&h=180'},
+      {id:'l4',name:'Chapati',price:50,img:'https://tse3.mm.bing.net/th/id/OIP.tTwKmRnpUKkuwINFaarFxQHaHa?pid=Api&P=0&h=180'},
+      {id:'l5',name:'Dal Tadka',price:80,img:'https://tse4.mm.bing.net/th/id/OIP.sRbdRkPmSPz5GxfaJ3FVsQHaHa?pid=Api&P=0&h=180'},
+      {id:'l6',name:'Paneer Butter Masala',price:130,img:'https://tse2.mm.bing.net/th/id/OIP.AOScbC6U9R-HFRsMR5pcVwHaHa?pid=Api&P=0&h=180'},
+      {id:'l7',name:'Chicken Curry',price:160,img:'https://tse3.mm.bing.net/th/id/OIP.HfbGZ0JzQwIEI7DlVCNi7wHaHa?pid=Api&P=0&h=180'},
+      {id:'l8',name:'Rajma Rice',price:110,img:'https://tse4.mm.bing.net/th/id/OIP.Zf3WGjOshJT9ZgjGfSJPpgHaHa?pid=Api&P=0&h=180'},
+      {id:'l9',name:'Fish Curry',price:170,img:'https://tse1.mm.bing.net/th/id/OIP.kFxFfqGV4W9LRoTOPOhKSAHaHa?pid=Api&P=0&h=180'},
+      {id:'l10',name:'Sambar Rice',price:70,img:'https://tse2.mm.bing.net/th/id/OIP.3u5hMlBc0LCOcFLNjvYZFwHaHa?pid=Api&P=0&h=180'},
+      {id:'l11',name:'Pulao',price:100,img:'https://tse3.mm.bing.net/th/id/OIP.9C7p9A6V8_vWjKxl1iHJHAHaHa?pid=Api&P=0&h=180'},
+      {id:'l12',name:'Curd Rice',price:60,img:'https://tse1.mm.bing.net/th/id/OIP.8W0OdYNlGtTiH8j2LmqNygHaHa?pid=Api&P=0&h=180'},
+      {id:'l13',name:'Egg Thali',price:130,img:'https://tse2.mm.bing.net/th/id/OIP.piRWo4P2p7v7FYxLsKwJJgHaHa?pid=Api&P=0&h=180'},
+      {id:'l14',name:'Mutton Biryani',price:200,img:'https://tse3.mm.bing.net/th/id/OIP.fvCEHO9PrTGFkrFfFlkFCgHaHa?pid=Api&P=0&h=180'}
+    ]
+  },
+  snacks:{
+    label:'🍟 Snacks',sub:'Quick bites anytime',
+    items:[
+      {id:'s1',name:'Samosa',price:30,img:'https://tse3.mm.bing.net/th/id/OIP.nJh94THu-POEuVT4x52GugHaHa?pid=Api&P=0&h=180'},
+      {id:'s2',name:'Egg Puff',price:30,img:'https://tse2.mm.bing.net/th/id/OIP._wA-OrdsZhIUxX0zVvcFnQHaEK?pid=Api&P=0&h=180'},
+      {id:'s3',name:'Curry Puff',price:30,img:'https://tse3.mm.bing.net/th/id/OIP.G9AH5KdZVgPdBlTjguD_6wHaHa?pid=Api&P=0&h=180'},
+      {id:'s4',name:'Fried Chicken',price:80,img:'https://tse1.mm.bing.net/th/id/OIP.QXIVJlIUluJ4OegmtAjZEwHaHa?pid=Api&P=0&h=180'},
+      {id:'s5',name:'Spring Roll',price:40,img:'https://tse2.mm.bing.net/th/id/OIP.vfGgKNv2mGjBb7EYWoYv4AHaHa?pid=Api&P=0&h=180'},
+      {id:'s6',name:'Bhel Puri',price:35,img:'https://tse1.mm.bing.net/th/id/OIP.Q7jBbQ3WdolFI5b73c4mhQHaHa?pid=Api&P=0&h=180'},
+      {id:'s7',name:'Pav Bhaji',price:70,img:'https://tse3.mm.bing.net/th/id/OIP.L1V_eTDCxJbzJ5wqb87qvQHaHa?pid=Api&P=0&h=180'},
+      {id:'s8',name:'Veg Roll',price:50,img:'https://tse2.mm.bing.net/th/id/OIP.rXDQvBlVh5fJuqnTaMJXkQHaHa?pid=Api&P=0&h=180'},
+      {id:'s9',name:'Corn Chat',price:40,img:'https://tse1.mm.bing.net/th/id/OIP.1oMd6jVm-uXJg_0gXgwBCwHaHa?pid=Api&P=0&h=180'},
+      {id:'s10',name:'French Fries',price:60,img:'https://tse3.mm.bing.net/th/id/OIP.7VwD9yC--FaQVFopUhpU3QHaHa?pid=Api&P=0&h=180'},
+      {id:'s11',name:'Cheese Balls',price:70,img:'https://tse2.mm.bing.net/th/id/OIP.xKTIFM3y1bJDPJV2H_4j-QHaHa?pid=Api&P=0&h=180'},
+      {id:'s12',name:'Paneer Tikka',price:90,img:'https://tse1.mm.bing.net/th/id/OIP.0kh9p47Tpbz-0bpH1HBH_wHaHa?pid=Api&P=0&h=180'},
+      {id:'s13',name:'Onion Pakoda',price:35,img:'https://tse3.mm.bing.net/th/id/OIP.3kLq7DLbqKT5B0xtHBopGAHaHa?pid=Api&P=0&h=180'},
+      {id:'s14',name:'Chicken 65',price:100,img:'https://tse2.mm.bing.net/th/id/OIP.CfNXIPFERTBz8UoWwBvI6QHaHa?pid=Api&P=0&h=180'}
+    ]
+  }
+};
+
+let cart={}, selectedPayment='', userProfile={}, ordersPlaced=0, profileOpen=false;
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  // close profile panel on page change
+  document.getElementById('profile-panel').classList.remove('open');
+  profileOpen=false;
+}
+
+function doLogin(){
+  const name=document.getElementById('login-name').value.trim();
+  const e=document.getElementById('login-email').value.trim();
+  const phone=document.getElementById('login-phone').value.trim();
+  const p=document.getElementById('login-password').value.trim();
+  const err=document.getElementById('login-error');
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||phone.length<6||p.length<4){
+    err.style.display='block';return;
+  }
+  err.style.display='none';
+  // Build profile
+  userProfile={name,email:e,phone,since:new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long'})};
+  ordersPlaced=0;
+  updateProfileUI();
+  showPage('page-menu');
+  showToast('👋 Welcome, '+name.split(' ')[0]+'! Browse our menu.');
+}
+
+function updateProfileUI(){
+  const initials=userProfile.name?userProfile.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2):'?';
+  document.getElementById('nav-avatar').textContent=initials;
+  document.getElementById('nav-avatar2').textContent=initials;
+  document.getElementById('nav-avatar-name').textContent=userProfile.name?userProfile.name.split(' ')[0]:'';
+  document.getElementById('profile-big-avatar').textContent=initials;
+  document.getElementById('profile-panel-name').textContent=userProfile.name||'–';
+  document.getElementById('profile-panel-email').textContent=userProfile.email||'–';
+  document.getElementById('profile-phone').textContent=userProfile.phone||'–';
+  document.getElementById('profile-since').textContent=userProfile.since||'–';
+  document.getElementById('profile-orders').textContent=ordersPlaced;
+}
+
+function toggleProfile(){
+  profileOpen=!profileOpen;
+  document.getElementById('profile-panel').classList.toggle('open',profileOpen);
+}
+document.addEventListener('click',function(e){
+  const panel=document.getElementById('profile-panel');
+  if(profileOpen&&!panel.contains(e.target)&&!e.target.closest('.profile-avatar-btn')){
+    panel.classList.remove('open');profileOpen=false;
+  }
+});
+
+function doLogout(){cart={};updateCartBadge();userProfile={};ordersPlaced=0;showPage('page-login')}
+
+function showCategory(cat){
+  const d=MENU[cat];
+  document.getElementById('food-category-title').textContent=d.label;
+  document.getElementById('food-category-sub').textContent=d.sub;
+  const g=document.getElementById('food-grid');
+  g.innerHTML='';
+  d.items.forEach(item=>{
+    const qty=cart[item.id]?cart[item.id].qty:0;
+    const c=document.createElement('div');
+    c.className='food-card';c.id='card-'+item.id;
+    c.innerHTML=`<img src="${item.img}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/100x100?text=${item.name}'"/>
+      <h3>${item.name}</h3><div class="price">₹${item.price}</div>
+      ${qty===0
+        ?`<button class="btn-add" onclick="addToCart('${item.id}','${cat}')">+ Add</button>`
+        :`<div class="qty-controls"><button class="qty-btn" onclick="changeQty('${item.id}','${cat}',-1)">−</button><span class="qty-num" id="qty-${item.id}">${qty}</span><button class="qty-btn" onclick="changeQty('${item.id}','${cat}',1)">+</button></div>`
+      }`;
+    g.appendChild(c);
+  });
+  showPage('page-items');
+}
+
+function addToCart(id,cat){
+  const item=MENU[cat].items.find(i=>i.id===id);
+  cart[id]={...item,qty:1,category:cat};
+  refreshCardButtons(id,cat);updateCartBadge();renderCart();
+  showToast('✅ '+item.name+' added to cart');
+}
+function changeQty(id,cat,delta){
+  if(!cart[id])return;
+  cart[id].qty+=delta;
+  if(cart[id].qty<=0){delete cart[id];refreshCardButtons(id,cat)}
+  else{const el=document.getElementById('qty-'+id);if(el)el.textContent=cart[id].qty}
+  updateCartBadge();renderCart();
+}
+function refreshCardButtons(id,cat){
+  const card=document.getElementById('card-'+id);if(!card)return;
+  const ex=card.querySelector('.btn-add,.qty-controls');if(ex)ex.remove();
+  const inCart=cart[id];const div=document.createElement('div');
+  if(!inCart){div.innerHTML=`<button class="btn-add" onclick="addToCart('${id}','${cat}')">+ Add</button>`}
+  else{div.innerHTML=`<div class="qty-controls"><button class="qty-btn" onclick="changeQty('${id}','${cat}',-1)">−</button><span class="qty-num" id="qty-${id}">${inCart.qty}</span><button class="qty-btn" onclick="changeQty('${id}','${cat}',1)">+</button></div>`}
+  card.appendChild(div.firstElementChild);
+}
+function updateCartBadge(){
+  const t=Object.values(cart).reduce((s,i)=>s+i.qty,0);
+  ['cart-count','cart-count2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t});
+}
+function renderCart(){
+  const list=document.getElementById('cart-items-list'),foot=document.getElementById('cart-foot'),items=Object.values(cart);
+  if(items.length===0){list.innerHTML='<div class="cart-empty"><span>🛒</span><p>Your cart is empty</p></div>';foot.style.display='none';return}
+  foot.style.display='block';
+  list.innerHTML=items.map(item=>`<div class="cart-item"><img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'"/><div class="cart-item-info"><div class="name">${item.name}</div><span class="cat-tag">${item.category}</span><div class="item-price">₹${item.price} × ${item.qty} = ₹${item.price*item.qty}</div></div><div class="item-controls"><button class="item-qty-btn" onclick="changeQty('${item.id}','${item.category}',-1)">−</button><span class="item-qty-num">${item.qty}</span><button class="item-qty-btn" onclick="changeQty('${item.id}','${item.category}',1)">+</button></div></div>`).join('');
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cart-subtotal').textContent='₹'+sub;
+  document.getElementById('cart-grand').textContent='₹'+(sub+30);
+}
+function openCart(){renderCart();document.getElementById('cart-overlay').classList.add('open');document.getElementById('cart-sidebar').classList.add('open')}
+function closeCart(){document.getElementById('cart-overlay').classList.remove('open');document.getElementById('cart-sidebar').classList.remove('open')}
+function goToSummary(){
+  if(!Object.keys(cart).length){showToast('⚠️ Your cart is empty!');return}
+  closeCart();buildSummary();showPage('page-summary');
+}
+function buildSummary(){
+  const items=Object.values(cart),grouped={};
+  items.forEach(item=>{if(!grouped[item.category])grouped[item.category]=[];grouped[item.category].push(item)});
+  const con=document.getElementById('summary-items-container');con.innerHTML='';
+  Object.keys(grouped).forEach(cat=>{
+    const cd=MENU[cat],card=document.createElement('div');card.className='summary-card';
+    card.innerHTML=`<div class="summary-card-head">${cd.label}</div><div class="summary-items">${grouped[cat].map(item=>`<div class="summary-item"><img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'"/><div class="si-info"><div class="si-name">${item.name}</div><div class="si-qty">₹${item.price} × ${item.qty}</div></div><div class="si-total">₹${item.price*item.qty}</div></div>`).join('')}</div>`;
+    con.appendChild(card);
+  });
+  const sub=items.reduce((s,i)=>s+i.price*i.qty,0),tax=Math.round(sub*.05),grand=sub+30+tax;
+  document.getElementById('bill-item-total').textContent='₹'+sub;
+  document.getElementById('bill-tax').textContent='₹'+tax;
+  document.getElementById('bill-grand').textContent='₹'+grand;
+  // Pre-fill delivery from profile
+  if(userProfile.name)document.getElementById('addr-name').value=userProfile.name;
+  if(userProfile.phone)document.getElementById('addr-phone').value=userProfile.phone;
+}
+function selectPay(el,method){
+  document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');selectedPayment=method;
+  document.getElementById('upi-input').classList.toggle('show',method==='upi');
+}
+function placeOrder(){
+  const n=document.getElementById('addr-name').value.trim(),ph=document.getElementById('addr-phone').value.trim(),l=document.getElementById('addr-line1').value.trim(),c=document.getElementById('addr-city').value.trim(),pc=document.getElementById('addr-pincode').value.trim();
+  if(!n||!ph||!l||!c||!pc){showToast('⚠️ Please fill in your delivery address!');return}
+  if(!selectedPayment){showToast('⚠️ Please select a payment method!');return}
+  if(selectedPayment==='upi'&&!document.querySelector('#upi-input input').value.includes('@')){showToast('⚠️ Please enter a valid UPI ID!');return}
+  document.getElementById('order-id').textContent='FH-'+Math.floor(100000+Math.random()*900000);
+  ordersPlaced++;updateProfileUI();
+  cart={};selectedPayment='';updateCartBadge();showPage('page-success');
+}
+function newOrder(){
+  ['addr-name','addr-phone','addr-line1','addr-city','addr-pincode'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('addr-type').value='';
+  document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('upi-input').classList.remove('show');
+  showPage('page-menu');
+}
+let tt;function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2500)}
+document.getElementById('login-password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script>
+</body>
+</html>
